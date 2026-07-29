@@ -1,0 +1,56 @@
+{
+  "dataset_version": "revisi-2026-07-28",
+  "crs_source": "EPSG:32749",
+  "crs_web": "EPSG:4326",
+  "height_limit_m": 15.0,
+  "total_aoi": 1,
+  "total_persil": 1545,
+  "total_tapak": 1872,
+  "total_analisis": 1872,
+  "total_cityobjects": 3733,
+  "total_buildings_cityjson": 1873,
+  "total_buildingparts_cityjson": 1860,
+  "status_kesesuaian": {
+    "Sesuai": 1422,
+    "Perlu Verifikasi": 450
+  },
+  "status_tinggi": {
+    "Sesuai": 1856,
+    "Tidak Tersedia": 9,
+    "Melanggar": 7
+  },
+  "status_final": {
+    "Sesuai": 1408,
+    "Perlu Verifikasi": 464
+  },
+  "tipe_hak": {
+    "Hak Milik": 1378,
+    "Hak Guna Bangunan": 135,
+    "Kosong": 32
+  },
+  "cityjson_unmatched_buildings": [
+    "1582"
+  ],
+  "z_reference": {
+    "source": "CityJSON Building.attributes.rf_h_ground",
+    "tapak_match_method": "nearest centroid after LoD0 footprint extraction; geometry match verified spatially",
+    "tapak_match_distance_max_m": 0.0029,
+    "tapak_match_distance_mean_m": 0.0007,
+    "persil_overlap_reference_count": 1505,
+    "persil_nearest_reference_count": 40,
+    "ground_min_m": 2.143,
+    "ground_max_m": 4.067,
+    "ground_median_m": 3.007
+  },
+  "height_model": {
+    "valid_count": 1863,
+    "missing_count": 9,
+    "max_m": 20.007
+  },
+  "bbox": [
+    112.75563046,
+    -7.36017142,
+    112.765077,
+    -7.35552415
+  ]
+}

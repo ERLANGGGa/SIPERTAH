@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SIPERTAH | Sistem Informasi Pertanahan 3D</title>
+  <meta name="description" content="SIPERTAH WebGIS 3D untuk visualisasi analisis kesesuaian bangunan terhadap peta bidang tanah dan batas ketinggian 15 meter." />
+  <link rel="stylesheet" href="https://unpkg.com/cesium@1.113.0/Build/Cesium/Widgets/widgets.css">
+  <link rel="stylesheet" href="/assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#beranda" aria-label="SIPERTAH">
+      <span class="brand-mark">S</span>
+      <span>
+        <strong>SIPERTAH</strong>
+        <small>Sistem Informasi Pertanahan 3D</small>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a href="#peta">Jelajah Peta</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#data">Data</a>
+      <a href="#pengertian">Pengertian</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="beranda" class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">Kadaster 3D · LADM · WebGIS</p>
+        <h1>SIPERTAH</h1>
+        <h2>SISTEM INFORMASI PERTANAHAN ANALISIS KESESUAIAN BANGUNAN TERHADAP PETA BIDANG TANAH</h2>
+        <p>
+          SIPERTAH menyajikan integrasi antara peta bidang tanah, tapak bangunan, hasil analisis kesesuaian,
+          batas ketinggian 15 meter, serta model bangunan 3D LoD2 hasil rekonstruksi Roofer. Visualisasi ini
+          disusun untuk membantu identifikasi awal hubungan bangunan dengan bidang tanah dan batas tinggi yang digunakan dalam penelitian.
+        </p>
+        <div class="hero-actions">
+          <a href="#peta" class="btn primary">Buka Jelajah Peta</a>
+          <a href="#workflow" class="btn secondary">Lihat Workflow</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="stat">
+          <span id="statBangunan">-</span>
+          <small>Model Bangunan 3D</small>
+        </div>
+        <div class="stat">
+          <span id="statPersil">-</span>
+          <small>Bidang Tanah</small>
+        </div>
+        <div class="stat">
+          <span id="statSesuai">-</span>
+          <small>Tapak Sesuai</small>
+        </div>
+      </div>
+    </section>
+
+    <section id="pengertian" class="section">
+      <div class="section-heading">
+        <p class="eyebrow">Konsep Sistem</p>
+        <h2>Pengertian Analisis Kesesuaian Bangunan terhadap Peta Bidang Tanah</h2>
+      </div>
+      <div class="text-card">
+        <p>
+          Analisis kesesuaian bangunan terhadap peta bidang tanah dilakukan dengan membandingkan posisi tapak bangunan
+          terhadap bidang tanah yang memiliki atribut status hak. Bangunan dikategorikan sesuai apabila tapak bangunan
+          berelasi dengan bidang tanah bertipe <em>Hak Milik</em> atau <em>Hak Guna Bangunan</em>. Bangunan yang berada pada
+          bidang dengan informasi hak kosong, relasinya belum jelas, atau tidak memenuhi batas ketinggian dikategorikan
+          sebagai perlu verifikasi.
+        </p>
+        <p>
+          Pada visualisasi ini, peta bidang tanah dan tapak bangunan tidak ditampilkan pada elevasi nol, tetapi dinaikkan
+          mengikuti nilai referensi Z dari model CityJSON. Nilai tersebut menggunakan <code>rf_h_ground</code> sebagai dasar
+          agar tapak, bidang tanah, batas ketinggian, dan model 3D berada pada sistem referensi vertikal visual yang sama.
+        </p>
+      </div>
+    </section>
+
+    <section id="peta" class="section map-section">
+      <div class="section-heading">
+        <p class="eyebrow">Jelajah Peta</p>
+        <h2>Peta Interaktif Kesesuaian Bangunan</h2>
+        <p class="muted">Gunakan panel kiri untuk mengatur peta dasar, layer, transparansi, dan pemuatan model 3D Roofer. Klik objek pada peta untuk melihat atributnya.</p>
+      </div>
+
+      <div class="map-layout">
+        <aside class="sidebar">
+          <div class="panel panel-status">
+            <div class="status-line">
+              <span id="connectionDot" class="dot"></span>
+              <div>
+                <h3>Status Data</h3>
+                <p id="connectionText">Menyiapkan data...</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Peta Dasar</h3>
+            <select id="basemapSelect" class="select-control">
+              <option value="osm">Peta Jalan OpenStreetMap</option>
+              <option value="satellite">Citra Satelit Esri</option>
+              <option value="light">Peta Terang CARTO</option>
+            </select>
+          </div>
+
+          <div class="panel">
+            <h3>Layer Peta</h3>
+            <label><input type="checkbox" id="toggleAOI" checked> Area Penelitian</label>
+            <label><input type="checkbox" id="togglePersil" checked> Peta Bidang Tanah</label>
+            <label><input type="checkbox" id="toggleTapak" checked> Tapak Bangunan</label>
+            <label><input type="checkbox" id="toggleAnalysis" checked> Analisis Kesesuaian</label>
+            <label><input type="checkbox" id="toggleHeightLimit"> Batas Ketinggian 15 m</label>
+            <label><input type="checkbox" id="toggleLOD2"> Model 3D Roofer LoD2</label>
+            <button id="btnLoadLOD2" class="btn-map">Muat Model 3D Roofer</button>
+            <button id="btnZoom" class="btn-map ghost">Zoom ke Tropodo</button>
+          </div>
+
+          <div class="panel">
+            <h3>Transparansi Layer</h3>
+            <div class="slider-row"><span>Peta Bidang</span><input id="opacityPersil" type="range" min="0" max="100" value="62"></div>
+            <div class="slider-row"><span>Tapak</span><input id="opacityTapak" type="range" min="0" max="100" value="55"></div>
+            <div class="slider-row"><span>Analisis</span><input id="opacityAnalysis" type="range" min="0" max="100" value="42"></div>
+            <div class="slider-row"><span>Batas Tinggi</span><input id="opacityHeight" type="range" min="0" max="100" value="20"></div>
+            <div class="slider-row"><span>Model 3D</span><input id="opacityLOD2" type="range" min="0" max="100" value="88"></div>
+          </div>
+
+          <div class="panel">
+            <h3>Legenda Visual</h3>
+            <p class="legend-title">Peta Bidang Tanah</p>
+            <div class="legend-row"><span class="swatch hm"></span> Hak Milik</div>
+            <div class="legend-row"><span class="swatch hgb"></span> Hak Guna Bangunan</div>
+            <div class="legend-row"><span class="swatch kosong"></span> Kosong / tanpa informasi hak</div>
+            <p class="legend-title">Analisis Kesesuaian</p>
+            <div class="legend-row"><span class="swatch sesuai"></span> Sesuai</div>
+            <div class="legend-row"><span class="swatch verifikasi"></span> Perlu Verifikasi</div>
+            <p class="legend-title">Model dan Batas</p>
+            <div class="legend-row"><span class="swatch model"></span> Model 3D Roofer LoD2</div>
+            <div class="legend-row"><span class="swatch height"></span> Batas Ketinggian 15 m</div>
+            <div class="legend-row"><span class="line-swatch tapak"></span> Tapak Bangunan</div>
+          </div>
+
+          <div class="panel">
+            <h3>Ringkasan</h3>
+            <div id="summaryBox" class="summary"></div>
+          </div>
+        </aside>
+
+        <div class="map-wrap">
+          <div id="cesiumContainer"></div>
+          <div id="loading" class="loading hidden">Memuat data spasial...</div>
+          <div class="map-caption">
+            <span id="coordText">Lon - · Lat -</span>
+            <span>Layer Z mengikuti <code>rf_h_ground</code> CityJSON</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="section">
+      <div class="section-heading">
+        <p class="eyebrow">Workflow</p>
+        <h2>Alur Pengolahan Data</h2>
+      </div>
+      <div class="workflow">
+        <div class="step"><span>01</span><h3>Pengumpulan Data</h3><p>Peta bidang tanah, tapak bangunan, AOI, data analisis kesesuaian, dan model bangunan 3D Roofer dalam format CityJSON.</p></div>
+        <div class="step"><span>02</span><h3>Sinkronisasi Referensi Z</h3><p>Tapak bangunan dan peta bidang tanah dinaikkan mengikuti nilai <code>rf_h_ground</code> pada model CityJSON.</p></div>
+        <div class="step"><span>03</span><h3>Overlay Kadaster</h3><p>Tapak bangunan dioverlay dengan peta bidang tanah untuk membaca tipe hak, NIB, dan persentase overlap.</p></div>
+        <div class="step"><span>04</span><h3>Analisis Ketinggian</h3><p>Batas tinggi 15 meter divisualisasikan sebagai ekstrusi dari elevasi dasar bangunan untuk dibandingkan dengan tinggi model 3D.</p></div>
+        <div class="step"><span>05</span><h3>Visualisasi WebGIS 3D</h3><p>Hasil kesesuaian ditampilkan dalam peta interaktif dengan legenda, kontrol layer, basemap, popup atribut, dan ringkasan statistik.</p></div>
+      </div>
+    </section>
+
+    <section id="data" class="section">
+      <div class="section-heading">
+        <p class="eyebrow">Data dan Format</p>
+        <h2>Struktur Data Website</h2>
+      </div>
+      <div class="data-grid">
+        <div class="data-card"><h3>Peta Bidang Tanah</h3><p><strong>Format awal:</strong> GPKG</p><p><strong>Format web:</strong> GeoJSON EPSG:4326</p><p><strong>Warna:</strong> Hak Milik biru, HGB ungu, kosong kuning.</p></div>
+        <div class="data-card"><h3>Tapak Bangunan</h3><p><strong>Format awal:</strong> GPKG</p><p><strong>Format web:</strong> GeoJSON EPSG:4326 + Z referensi</p><p><strong>Fungsi:</strong> dasar ekstrusi analisis dan batas tinggi.</p></div>
+        <div class="data-card"><h3>Analisis Kesesuaian</h3><p><strong>Format awal:</strong> GPKG</p><p><strong>Format web:</strong> GeoJSON EPSG:4326</p><p><strong>Visual:</strong> ekstrusi 15 m, hijau sesuai dan merah perlu verifikasi.</p></div>
+        <div class="data-card"><h3>Model 3D Roofer</h3><p><strong>Format awal:</strong> CityJSON</p><p><strong>Visual:</strong> abu-abu</p><p><strong>Atribut penting:</strong> <code>rf_h_ground</code>, <code>rf_h_roof_max</code>, dan status tinggi.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>SIPERTAH</strong> · Sistem Informasi Pertanahan Analisis Kesesuaian Bangunan terhadap Peta Bidang Tanah</p>
+    <p>Studi kasus: Perumahan Tropodo, Kecamatan Waru, Kabupaten Sidoarjo</p>
+  </footer>
+
+  <script src="https://unpkg.com/proj4@2.11.0/dist/proj4.js"></script>
+  <script src="https://unpkg.com/cesium@1.113.0/Build/Cesium/Cesium.js"></script>
+  <script src="/assets/js/app.js"></script>
+</body>
+</html>
